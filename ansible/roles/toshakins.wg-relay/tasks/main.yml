@@ -1,0 +1,62 @@
+---
+
+- name: Install APT dependencies
+  package:
+    name: "{{ item }}"
+    state: present
+    update_cache: yes
+  loop:
+    - wireguard
+    - wireguard-tools
+
+#- name: generate keys
+#  ansible.builtin.shell: wg genkey | sudo tee server_private.key | wg pubkey | sudo tee server_public.key
+#  args:
+#    chdir: /etc/wireguard
+#    creates: /etc/wireguard/server_public.key
+
+#- name: Set private key fact
+#  ansible.builtin.set_fact:
+#    wireguard_private_key: '{{ wireguard__register_private_key.stdout }}'
+
+- name: print interfaces
+  debug:
+    var: ansible_facts.default_ipv4.interface
+
+- name: Enable IP forwarding
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: '1'
+    sysctl_set: yes
+    state: present
+    reload: yes
+
+- name: 'Enable WireGuard kernel module'
+  become: true
+  community.general.modprobe:
+    name: wireguard
+    state: present
+  register: register_module_enabled
+  until: register_module_enabled is succeeded
+  retries: 10
+  delay: 10
+  failed_when: register_module_enabled is failure
+
+- block:
+    - name: Generate WireGuard private key
+      command: 'wg genkey'
+      register: wireguard__register_private_key
+      changed_when: false
+
+    - name: Set private key fact
+      ansible.builtin.set_fact:
+        wireguard_private_key: '{{ wireguard__register_private_key.stdout }}'
+  when:
+    - wireguard_private_key is undefined
+
+- name: Write WG Relay config
+  become: true
+  template:
+    src: wg0.conf.j2
+    dest: /etc/wireguard/wg0.conf
+    mode: '0600'

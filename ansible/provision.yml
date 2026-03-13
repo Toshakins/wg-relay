@@ -1,0 +1,5 @@
+---
+- hosts: all
+  become: yes
+  roles:
+    - { role: "toshakins.wg-relay", become: yes }

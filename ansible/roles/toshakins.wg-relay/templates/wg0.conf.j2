@@ -1,0 +1,25 @@
+[Interface]
+# The private key of this server (from server_private.key):
+PrivateKey = {{ wireguard_private_key }}
+
+# The VPN subnet IP address assigned to this server:
+Address = 10.0.0.1/24
+
+# WireGuard listens on this UDP port:
+ListenPort = 51820
+
+# Recommended MTU for WireGuard tunnels:
+MTU = 1420
+
+# Run when the interface comes up:
+PostUp = iptables -A FORWARD -i %i -j ACCEPT
+PostUp = iptables -A FORWARD -o %i -j ACCEPT
+PostUp = iptables -t nat -A POSTROUTING -o {{ wireguard_interface }} -j MASQUERADE
+
+# Run when the interface goes down (reverses the above rules):
+PostDown = iptables -D FORWARD -i %i -j ACCEPT
+PostDown = iptables -D FORWARD -o %i -j ACCEPT
+PostDown = iptables -t nat -D POSTROUTING -o {{ wireguard_interface }} -j MASQUERADE
+
+# Peer sections are added here as you add clients.
+# Each client gets its own [Peer] block (see Step 6).
