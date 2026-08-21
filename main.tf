@@ -119,7 +119,7 @@ resource "aws_instance" "public" {
   }
 
   # provisioner "local-exec" {
-  #   command = "ANSIBLE_HOST_KEY_CHECKING=False sleep 120 && ansible-playbook -i \"${self.public_ip},\" -u \"${local.user}\" provision.yml"
+  #   command = "bash.exe provision.sh"
   #   working_dir = "./ansible"
   # }
 }

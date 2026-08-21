@@ -43,20 +43,65 @@
   failed_when: register_module_enabled is failure
 
 - block:
-    - name: Generate WireGuard private key
+    - name: Generate server private key
       command: 'wg genkey'
-      register: wireguard__register_private_key
+      register: wireguard__register_server_private_key
       changed_when: false
 
-    - name: Set private key fact
+    - name: Set server private key fact
       ansible.builtin.set_fact:
-        wireguard_private_key: '{{ wireguard__register_private_key.stdout }}'
+        wg_server_private_key: '{{ wireguard__register_server_private_key.stdout }}'
   when:
-    - wireguard_private_key is undefined
+    - wg_server_private_key is undefined
 
-- name: Write WG Relay config
+- block:
+    - name: Generate server public key
+      ansible.builtin.shell: 'echo "{{ wg_server_private_key }}" | wg pubkey'
+      register: wireguard__register_server_public_key
+      changed_when: false
+    - name: Set server public key fact
+      ansible.builtin.set_fact:
+        wg_server_public_key: '{{ wireguard__register_server_public_key.stdout }}'
+  when:
+    - wg_server_public_key is undefined
+
+##########################
+
+- block:
+    - name: Generate laptop private key
+      command: 'wg genkey'
+      register: wireguard__register_laptop_private_key
+      changed_when: false
+
+    - name: Set laptop private key fact
+      ansible.builtin.set_fact:
+        wg_laptop_private_key: '{{ wireguard__register_laptop_private_key.stdout }}'
+  when:
+    - wg_laptop_private_key is undefined
+
+- block:
+    - name: Generate laptop public key
+      ansible.builtin.shell: 'echo "{{ wg_laptop_private_key }}" | wg pubkey'
+      register: wireguard__register_laptop_public_key
+      changed_when: false
+    - name: Set laptop public key fact
+      ansible.builtin.set_fact:
+        wg_laptop_public_key: '{{ wireguard__register_laptop_public_key.stdout }}'
+  when:
+    - wg_laptop_public_key is undefined
+
+##########################
+
+
+- name: Write WG server config
   become: true
   template:
     src: wg0.conf.j2
     dest: /etc/wireguard/wg0.conf
+    mode: '0600'
+
+- name: write laptop config
+  template:
+    src: laptop.conf.j2
+    dest: /etc/wireguard/laptop.conf
     mode: '0600'

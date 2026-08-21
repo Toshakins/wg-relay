@@ -1,0 +1,10 @@
+[Interface]
+Address = 192.168.43.250/24
+PrivateKey = {{ wg_laptop_private_key }}
+MTU = 1420
+
+[Peer]
+PublicKey = {{ wg_server_public_key }}
+AllowedIPs = 192.168.43.0/24
+Endpoint = wgr.tosha.ch:51820
+PersistentKeepalive = 10

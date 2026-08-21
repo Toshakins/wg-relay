@@ -1,9 +1,9 @@
 [Interface]
 # The private key of this server (from server_private.key):
-PrivateKey = {{ wireguard_private_key }}
+PrivateKey = {{ wg_server_private_key }}
 
 # The VPN subnet IP address assigned to this server:
-Address = 10.0.0.1/24
+Address = 192.168.43.1/24
 
 # WireGuard listens on this UDP port:
 ListenPort = 51820
@@ -23,3 +23,15 @@ PostDown = iptables -t nat -D POSTROUTING -o {{ wireguard_interface }} -j MASQUE
 
 # Peer sections are added here as you add clients.
 # Each client gets its own [Peer] block (see Step 6).
+
+# Main
+# [Peer]
+
+
+# Relay
+# [Peer]
+
+# Laptop
+[Peer]
+PublicKey = {{ wg_laptop_public_key }}
+AllowedIPs = 192.168.43.250/32
