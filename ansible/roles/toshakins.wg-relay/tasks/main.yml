@@ -99,6 +99,7 @@
     src: wg0.conf.j2
     dest: /etc/wireguard/wg0.conf
     mode: '0600'
+  notify: restart wg
 
 - name: write laptop config
   template:

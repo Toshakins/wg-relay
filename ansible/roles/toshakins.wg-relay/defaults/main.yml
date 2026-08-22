@@ -1,3 +1,4 @@
 ---
 
 wireguard_interface: '{{ ansible_facts.default_ipv4.interface }}'
+wg_port: 51820

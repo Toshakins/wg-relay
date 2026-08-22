@@ -80,6 +80,20 @@ resource "aws_security_group" "default" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  ingress {
+    from_port   = 51820
+    protocol    = "tcp"
+    to_port     = 51820
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 51820
+    protocol    = "udp"
+    to_port     = 51820
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   egress {
     from_port   = 0
     protocol    = "-1"
@@ -88,14 +102,14 @@ resource "aws_security_group" "default" {
   }
 }
 
-# resource "aws_eip" "ip" {
-#   instance   = aws_instance.public.id
-#   tags       = local.tags
-#   depends_on = [aws_instance.public]
-#   lifecycle {
-#     prevent_destroy = true
-#   }
-# }
+resource "aws_eip" "ip" {
+  instance   = aws_instance.public.id
+  tags       = local.tags
+  depends_on = [aws_instance.public]
+  lifecycle {
+    prevent_destroy = true
+  }
+}
 
 resource "aws_instance" "public" {
   ami                    = local.default_ami
@@ -130,10 +144,10 @@ data "aws_route53_zone" "primary" {
 }
 
 
-# resource "aws_route53_record" "record_A" {
-#   name    = local.subdomain
-#   type    = "A"
-#   ttl     = 300
-#   zone_id = data.aws_route53_zone.primary.zone_id
-#   records = [aws_eip.ip.public_ip]
-# }
+resource "aws_route53_record" "record_A" {
+  name    = local.subdomain
+  type    = "A"
+  ttl     = 120
+  zone_id = data.aws_route53_zone.primary.zone_id
+  records = [aws_eip.ip.public_ip]
+}

@@ -6,7 +6,7 @@ PrivateKey = {{ wg_server_private_key }}
 Address = 192.168.43.1/24
 
 # WireGuard listens on this UDP port:
-ListenPort = 51820
+ListenPort = {{ wg_port }}
 
 # Recommended MTU for WireGuard tunnels:
 MTU = 1420
@@ -21,12 +21,8 @@ PostDown = iptables -D FORWARD -i %i -j ACCEPT
 PostDown = iptables -D FORWARD -o %i -j ACCEPT
 PostDown = iptables -t nat -D POSTROUTING -o {{ wireguard_interface }} -j MASQUERADE
 
-# Peer sections are added here as you add clients.
-# Each client gets its own [Peer] block (see Step 6).
-
 # Main
 # [Peer]
-
 
 # Relay
 # [Peer]
