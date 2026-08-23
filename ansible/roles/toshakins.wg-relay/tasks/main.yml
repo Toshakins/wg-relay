@@ -90,6 +90,74 @@
   when:
     - wg_laptop_public_key is undefined
 
+- name: write laptop config
+  template:
+    src: laptop.conf.j2
+    dest: /etc/wireguard/laptop.conf
+    mode: '0600'
+
+##########################
+
+- block:
+    - name: Generate main private key
+      command: 'wg genkey'
+      register: wireguard__register_main_private_key
+      changed_when: false
+
+    - name: Set main private key fact
+      ansible.builtin.set_fact:
+        wg_main_private_key: '{{ wireguard__register_main_private_key.stdout }}'
+  when:
+    - wg_main_private_key is undefined
+
+- block:
+    - name: Generate main public key
+      ansible.builtin.shell: 'echo "{{ wg_main_private_key }}" | wg pubkey'
+      register: wireguard__register_main_public_key
+      changed_when: false
+    - name: Set main public key fact
+      ansible.builtin.set_fact:
+        wg_main_public_key: '{{ wireguard__register_main_public_key.stdout }}'
+  when:
+    - wg_main_public_key is undefined
+
+- name: write main rc config
+  template:
+    src: main.conf.j2
+    dest: /etc/wireguard/main.conf
+    mode: '0600'
+
+##########################
+
+- block:
+    - name: Generate relay private key
+      command: 'wg genkey'
+      register: wireguard__register_relay_private_key
+      changed_when: false
+
+    - name: Set relay private key fact
+      ansible.builtin.set_fact:
+        wg_relay_private_key: '{{ wireguard__register_relay_private_key.stdout }}'
+  when:
+    - wg_relay_private_key is undefined
+
+- block:
+    - name: Generate relay public key
+      ansible.builtin.shell: 'echo "{{ wg_relay_private_key }}" | wg pubkey'
+      register: wireguard__register_relay_public_key
+      changed_when: false
+    - name: Set relay public key fact
+      ansible.builtin.set_fact:
+        wg_relay_public_key: '{{ wireguard__register_relay_public_key.stdout }}'
+  when:
+    - wg_relay_public_key is undefined
+
+- name: write relay rc config
+  template:
+    src: relay.conf.j2
+    dest: /etc/wireguard/relay.conf
+    mode: '0600'
+
 ##########################
 
 
@@ -100,9 +168,3 @@
     dest: /etc/wireguard/wg0.conf
     mode: '0600'
   notify: restart wg
-
-- name: write laptop config
-  template:
-    src: laptop.conf.j2
-    dest: /etc/wireguard/laptop.conf
-    mode: '0600'

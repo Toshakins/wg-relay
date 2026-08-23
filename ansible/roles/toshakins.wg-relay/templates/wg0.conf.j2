@@ -22,10 +22,14 @@ PostDown = iptables -D FORWARD -o %i -j ACCEPT
 PostDown = iptables -t nat -D POSTROUTING -o {{ wireguard_interface }} -j MASQUERADE
 
 # Main
-# [Peer]
+[Peer]
+PublicKey = {{ wg_main_public_key }}
+AllowedIPs = 192.168.43.2/32
 
 # Relay
-# [Peer]
+[Peer]
+PublicKey = {{ wg_main_public_key }}
+AllowedIPs = 192.168.43.3/32
 
 # Laptop
 [Peer]
